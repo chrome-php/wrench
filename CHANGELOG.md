@@ -4,6 +4,7 @@
 ## 1.10.0 (UPCOMING)
 
 * Allow the client to connect without sending an `Origin` header
+* Make the origin parameter of `Protocol::getRequestHandshake()` and `Protocol::getDefaultRequestHeaders()` nullable
 
 
 ## 1.9.3 (2026-11-25)
