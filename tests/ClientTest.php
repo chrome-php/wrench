@@ -24,6 +24,14 @@ class ClientTest extends BaseTest
         );
     }
 
+    public function testConstructorWithoutOrigin(): void
+    {
+        $this->assertInstanceOfClass(
+            new Client('ws://localhost/test'),
+            'ws:// scheme, no origin'
+        );
+    }
+
     public function testConstructorWithSocket(): void
     {
         $this->assertInstanceOfClass(
@@ -105,9 +113,9 @@ class ClientTest extends BaseTest
 
     public function testConstructorOriginEmpty(): void
     {
-        $this->expectException(TypeError::class);
+        $this->expectException(InvalidArgumentException::class);
 
-        new Client('wss://localhost', null);
+        new Client('ws://localhost/test', '');
     }
 
     public function testConstructorOriginInvalid(): void

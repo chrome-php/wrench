@@ -17,6 +17,31 @@ abstract class ProtocolBaseTest extends BaseTest
         parent::setUp();
     }
 
+    public function testGetRequestHandshake(): void
+    {
+        $handshake = self::getInstance()->getRequestHandshake('ws://localhost:8000/chat', 'dGhlIHNhbXBsZSBub25jZQ==', 'http://example.com');
+
+        self::assertStringStartsWith("GET /chat HTTP/1.1\r\nhost: localhost:8000\r\n", $handshake);
+        self::assertStringContainsString("\r\norigin: http://example.com\r\n", $handshake);
+        self::assertStringEndsWith("\r\n\r\n", $handshake);
+    }
+
+    public function testGetRequestHandshakeWithoutOrigin(): void
+    {
+        $handshake = self::getInstance()->getRequestHandshake('ws://localhost:8000/chat', 'dGhlIHNhbXBsZSBub25jZQ==');
+
+        self::assertStringStartsWith("GET /chat HTTP/1.1\r\nhost: localhost:8000\r\n", $handshake);
+        self::assertStringNotContainsString('origin', $handshake);
+        self::assertStringEndsWith("\r\n\r\n", $handshake);
+    }
+
+    public function testGetRequestHandshakeOriginEmpty(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        self::getInstance()->getRequestHandshake('ws://localhost:8000/chat', 'dGhlIHNhbXBsZSBub25jZQ==', '');
+    }
+
     /**
      * @dataProvider getValidHandshakeRequests
      */

@@ -32,7 +32,7 @@ class Client extends Configurable
     protected $uri;
 
     /**
-     * @var string
+     * @var string|null
      */
     protected $origin;
 
@@ -68,13 +68,13 @@ class Client extends Configurable
     protected $received = [];
 
     /**
-     * @param string $origin  The origin to include in the handshake (required
-     *                        in later versions of the protocol)
-     * @param array  $options (optional) Array of options
-     *                        - socket   => AbstractSocket instance (otherwise created)
-     *                        - protocol => Protocol
+     * @param string|null $origin  The origin to include in the handshake, or null to
+     *                             include none, as only browsers have to send one
+     * @param array       $options (optional) Array of options
+     *                             - socket   => AbstractSocket instance (otherwise created)
+     *                             - protocol => Protocol
      */
-    public function __construct(string $uri, string $origin, array $options = [])
+    public function __construct(string $uri, ?string $origin = null, array $options = [])
     {
         parent::__construct($options);
 
@@ -83,13 +83,13 @@ class Client extends Configurable
         }
         $this->uri = $uri;
 
-        if (!$origin) {
-            throw new InvalidArgumentException('No origin specified');
-        }
         $this->origin = $origin;
 
         $this->protocol->validateUri($this->uri);
-        $this->protocol->validateOriginUri($this->origin);
+
+        if (null !== $this->origin) {
+            $this->protocol->validateOriginUri($this->origin);
+        }
 
         $this->configureSocket();
         $this->configurePayloadHandler();

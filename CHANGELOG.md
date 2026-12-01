@@ -1,6 +1,11 @@
 # CHANGELOG
 
 
+## 1.10.0 (UPCOMING)
+
+* Allow the client to connect without sending an `Origin` header
+
+
 ## 1.9.3 (2026-11-25)
 
 * Fix failed connections and stalled reads on secure connections
