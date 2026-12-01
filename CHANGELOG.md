@@ -1,7 +1,7 @@
 # CHANGELOG
 
 
-## 1.10.0 (UPCOMING)
+## 1.10.0 (2026-12-01)
 
 * Allow the client to connect without sending an `Origin` header
 * Make the `Protocol` handshake origin parameters nullable
