@@ -46,9 +46,9 @@ class ClientTest extends BaseTest
 
     /**
      * Gets a client whose socket answers the handshake with the chunks the
-     * callback makes out of the response.
+     * callback makes out of the response and the request.
      */
-    private function getInstanceWithResponse(callable $chunk): Client
+    private function getInstanceWithResponse(callable $chunk, ?string $origin = 'http://example.org/'): Client
     {
         $socket = $this->getMockBuilder(ClientSocket::class)
             ->onlyMethods(['connect', 'isConnected', 'send', 'receive'])
@@ -64,7 +64,7 @@ class ClientTest extends BaseTest
                 $chunks = $chunk(\sprintf(
                     "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n",
                     (new Rfc6455Protocol())->getEncodedHash($matches[1])
-                ));
+                ), $data);
             }
 
             return \strlen($data);
@@ -73,7 +73,7 @@ class ClientTest extends BaseTest
             return (string) \array_shift($chunks);
         });
 
-        $instance = self::getInstance('ws://localhost/test', 'http://example.org/');
+        $instance = self::getInstance('ws://localhost/test', $origin);
 
         (function () use ($socket): void {
             $this->socket = $socket;
@@ -105,9 +105,9 @@ class ClientTest extends BaseTest
 
     public function testConstructorOriginEmpty(): void
     {
-        $this->expectException(TypeError::class);
+        $this->expectException(InvalidArgumentException::class);
 
-        new Client('wss://localhost', null);
+        new Client('ws://localhost/test', '');
     }
 
     public function testConstructorOriginInvalid(): void
@@ -115,6 +115,20 @@ class ClientTest extends BaseTest
         $this->expectException(InvalidArgumentException::class);
 
         new Client('ws://localhost:8000', 'NOTAVALIDURI');
+    }
+
+    public function testConnectWithoutOrigin(): void
+    {
+        $request = null;
+
+        $instance = $this->getInstanceWithResponse(static function (string $response, string $handshake) use (&$request): array {
+            $request = $handshake;
+
+            return [$response];
+        }, null);
+
+        self::assertTrue($instance->connect());
+        self::assertStringNotContainsStringIgnoringCase("\r\norigin:", $request);
     }
 
     public function testConnectWithResponseInParts(): void
